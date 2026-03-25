@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indian Constitution — Mind Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron:#FF9933;--saffron-light:#FFB347;--green:#138808;--navy:#000080;
+    --gold:#D4AF37;--gold-light:#F5D76E;--white:#F8F6F0;--chakra:#4169e1;
+    --red-accent:#c0392b;--bg:#07071a;--border:rgba(212,175,55,0.3);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--white);overflow:hidden;user-select:none;}
+  #header{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:12px 28px;background:linear-gradient(180deg,rgba(7,7,26,.98),rgba(7,7,26,.85));border-bottom:1px solid var(--border);backdrop-filter:blur(12px);}
+  #header h1{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;letter-spacing:.02em;}
+  #header h1 span{color:var(--saffron);}
+  .tricolor-bar{height:4px;width:60px;border-radius:2px;background:linear-gradient(90deg,var(--saffron) 33%,#fff 33% 66%,var(--green) 66%);margin-top:4px;}
+  .controls{display:flex;gap:8px;}
+  .ctrl-btn{background:rgba(212,175,55,.12);border:1px solid var(--border);color:var(--gold-light);padding:6px 14px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.78rem;cursor:pointer;transition:all .2s;}
+  .ctrl-btn:hover{background:rgba(212,175,55,.25);}
+  #legend{position:fixed;bottom:20px;left:24px;z-index:100;background:rgba(7,7,26,.92);border:1px solid var(--border);border-radius:10px;padding:14px 18px;backdrop-filter:blur(10px);font-size:.72rem;}
+  #legend h3{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:8px;}
+  .leg-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+  .leg-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+  .leg-label{color:rgba(248,246,240,.7);}
+  #tooltip{position:fixed;z-index:200;background:rgba(5,5,25,.97);border:1px solid var(--border);border-radius:10px;padding:14px 18px;max-width:300px;pointer-events:none;opacity:0;transition:opacity .2s;font-size:.82rem;line-height:1.55;backdrop-filter:blur(14px);box-shadow:0 8px 32px rgba(0,0,0,.5);}
+  #tooltip h4{font-family:'Playfair Display',serif;color:var(--gold-light);margin-bottom:6px;font-size:.95rem;}
+  #tooltip p{color:rgba(248,246,240,.8);}
+  #tooltip .ttag{display:inline-block;background:rgba(212,175,55,.15);color:var(--gold);border-radius:4px;padding:2px 7px;font-size:.7rem;margin-bottom:6px;font-family:'DM Mono',monospace;}
+  #canvas-wrap{position:fixed;inset:0;top:60px;overflow:hidden;cursor:grab;}
+  #canvas-wrap:active{cursor:grabbing;}
+  svg#sr{position:absolute;width:100%;height:100%;}
+  .link{fill:none;stroke-opacity:.4;}
+  .node-g{cursor:pointer;}
+  .node-g:hover .nc{filter:brightness(1.35) drop-shadow(0 0 8px rgba(255,255,255,.3));}
+  #info-panel{position:fixed;right:0;top:60px;bottom:0;width:340px;background:rgba(7,7,26,.97);border-left:1px solid var(--border);transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);z-index:100;overflow-y:auto;padding:28px 22px;backdrop-filter:blur(16px);}
+  #info-panel.open{transform:translateX(0);}
+  #info-panel h2{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--gold-light);margin-bottom:6px;}
+  .atag{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--saffron);background:rgba(255,153,51,.1);border-radius:4px;padding:3px 8px;display:inline-block;margin-bottom:14px;}
+  .pdesc{color:rgba(248,246,240,.78);line-height:1.65;font-size:.84rem;margin-bottom:14px;}
+  .clist{list-style:none;}
+  .clist li{padding:7px 0;border-bottom:1px solid rgba(212,175,55,.1);font-size:.82rem;color:rgba(248,246,240,.7);display:flex;align-items:flex-start;gap:8px;}
+  .clist li::before{content:'›';color:var(--saffron);font-size:1rem;flex-shrink:0;}
+  .close-btn{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--gold);font-size:1.2rem;cursor:pointer;opacity:.7;}
+  .close-btn:hover{opacity:1;}
+  #hint{position:fixed;bottom:20px;right:24px;z-index:100;font-size:.7rem;color:rgba(248,246,240,.3);text-align:right;pointer-events:none;}
+</style>
+</head>
+<body>
+<div id="header">
+  <div>
+    <h1>&#127470;&#127475; <span>Indian Constitution</span> — Interactive Mind Map</h1>
+    <div class="tricolor-bar"></div>
+  </div>
+  <div class="controls">
+    <button class="ctrl-btn" onclick="resetView()">&#8635; Reset</button>
+    <button class="ctrl-btn" onclick="expandAll()">&#8862; Expand All</button>
+    <button class="ctrl-btn" onclick="collapseAll()">&#8863; Collapse</button>
+  </div>
+</div>
+<div id="canvas-wrap">
+  <svg id="sr" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="bg-g" cx="50%" cy="50%" r="70%">
+        <stop offset="0%" stop-color="#0d0d2e"/>
+        <stop offset="100%" stop-color="#07071a"/>
+      </radialGradient>
+      <pattern id="dots" width="50" height="50" patternUnits="userSpaceOnUse">
+        <circle cx="25" cy="25" r=".6" fill="rgba(212,175,55,.07)"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#bg-g)"/>
+    <rect width="100%" height="100%" fill="url(#dots)"/>
+    <g id="mg"></g>
+  </svg>
+</div>
+<div id="legend">
+  <h3>Node Depth</h3>
+  <div class="leg-row"><div class="leg-dot" style="background:#D4AF37"></div><span class="leg-label">Root — Constitution</span></div>
+  <div class="leg-row"><div class="leg-dot" style="background:#FF9933"></div><span class="leg-label">L1 — Major Pillars</span></div>
+  <div class="leg-row"><div class="leg-dot" style="background:#4169e1"></div><span class="leg-label">L2 — Parts / Bodies</span></div>
+  <div class="leg-row"><div class="leg-dot" style="background:#138808"></div><span class="leg-label">L3 — Articles</span></div>
+  <div class="leg-row"><div class="leg-dot" style="background:#8B4513"></div><span class="leg-label">L4 — Sub-details</span></div>
+  <div style="margin-top:8px;color:rgba(248,246,240,.38);font-size:.67rem;">Click node: expand + open panel<br>Scroll: zoom · Drag: pan</div>
+</div>
+<div id="tooltip"></div>
+<div id="info-panel">
+  <button class="close-btn" onclick="closePanel()">&#10005;</button>
+  <h2 id="pt"></h2>
+  <div id="pg" class="atag"></div>
+  <p id="pd" class="pdesc"></p>
+  <ul id="pc" class="clist"></ul>
+</div>
+<div id="hint">Scroll to zoom &middot; Drag to pan &middot; Click node to explore</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const T={id:"root",label:"Indian\nConstitution",tag:"Adopted 1949 · Enacted 1950",
+desc:"The supreme law of India. Adopted by the Constituent Assembly on Nov 26, 1949; enacted Jan 26, 1950. World's longest written constitution — 22 Parts, 448 Articles, 12 Schedules. Chairman of Drafting Committee: Dr. B.R. Ambedkar.",
+col:"#D4AF37",r:54,
+ch:[
+  {id:"preamble",label:"Preamble",tag:"Soul of Constitution",
+  desc:"Declares India a Sovereign, Socialist, Secular, Democratic Republic. Secures Justice, Liberty, Equality and Fraternity for all citizens. 'Socialist' and 'Secular' added by 42nd Amendment (1976).",col:"#FF9933",r:37,
+  ch:[
+    {id:"p1",label:"Sovereign",tag:"Self-governing",desc:"India is not under any foreign power; governs itself completely.",col:"#b5672a",r:20},
+    {id:"p2",label:"Socialist",tag:"42nd Amend. 1976",desc:"Equal distribution of wealth; end of exploitation. Added by 42nd Amendment.",col:"#b5672a",r:20},
+    {id:"p3",label:"Secular",tag:"42nd Amend. 1976",desc:"No state religion. All religions treated equally. Added by 42nd Amendment.",col:"#b5672a",r:20},
+    {id:"p4",label:"Democratic",tag:"People's Will",desc:"Government elected by, for, and of the people through universal adult suffrage.",col:"#b5672a",r:20},
+    {id:"p5",label:"Republic",tag:"Elected Head of State",desc:"President is an elected head (not a hereditary monarch). Elected every 5 years.",col:"#b5672a",r:20},
+    {id:"p6",label:"Justice",tag:"Social·Economic·Political",desc:"Justice in social, economic and political spheres guaranteed to all citizens.",col:"#b5672a",r:20},
+    {id:"p7",label:"Liberty",tag:"Thought·Expression·Belief",desc:"Liberty of thought, expression, belief, faith and worship.",col:"#b5672a",r:20},
+    {id:"p8",label:"Equality",tag:"Status & Opportunity",desc:"Equality of status and opportunity for all citizens.",col:"#b5672a",r:20},
+    {id:"p9",label:"Fraternity",tag:"Unity & Dignity",desc:"Assuring dignity of the individual and unity and integrity of the nation.",col:"#b5672a",r:20},
+  ]},
+  {id:"structure",label:"Structure\n& Facts",tag:"At a Glance",
+  desc:"22 Parts, 448 Articles (originally 395), 12 Schedules, 106 Amendments (2024). Constituent Assembly formed 1946, chaired by Dr. Rajendra Prasad. Drafting Committee chaired by Dr. B.R. Ambedkar.",col:"#FF9933",r:37,
+  ch:[
+    {id:"st1",label:"22 Parts",tag:"I to XXII",desc:"All governance, rights, and structure divided into 22 Parts (originally 22 parts, expanded with amendments).",col:"#4169e1",r:22},
+    {id:"st2",label:"448 Articles",tag:"Orig. 395",desc:"Articles govern specific provisions. New ones added with letter suffixes (e.g., 21A, 31A).",col:"#4169e1",r:22},
+    {id:"st3",label:"12 Schedules",tag:"Supplementary Lists",desc:"Provide additional details to the main articles — most important: Schedule 7 (Three Lists), Schedule 8 (22 Languages).",col:"#4169e1",r:22},
+    {id:"st4",label:"106 Amendments",tag:"As of 2024",desc:"Parliament amends under Art. 368 via three methods: Simple Majority, Special Majority, Special Majority + State Ratification.",col:"#4169e1",r:22},
+    {id:"st5",label:"Constituent\nAssembly",tag:"1946–1949",desc:"Formed under Cabinet Mission Plan (1946). President: Dr. Rajendra Prasad. Drafting Committee Chairman: Dr. B.R. Ambedkar. 299 members. Took 2yr 11m 18d.",col:"#4169e1",r:22},
+    {id:"st6",label:"Borrowed\nFeatures",tag:"World Sources",desc:"UK (Parliamentary model), USA (Fundamental Rights, Judicial Review, Independence of Judiciary), Ireland (DPSP), Canada (Federal with strong Centre), Australia (Concurrent List), Germany (Emergency provisions), USSR (Fundamental Duties, Socio-economic rights).",col:"#4169e1",r:22},
+  ]},
+  {id:"fr",label:"Fundamental\nRights",tag:"Part III · Art. 12–35",
+  desc:"Six justiciable rights guaranteed to all citizens. Originally 7 (Right to Property removed by 44th Amendment, 1978 — now a legal right under Art. 300A). Enforced via Art. 32 (SC) and Art. 226 (HC).",col:"#FF9933",r:37,
+  ch:[
+    {id:"fr1",label:"Right to\nEquality",tag:"Art. 14–18",desc:"Equality before law (14), No discrimination (15), Equal opportunity in public employment (16), Abolition of untouchability (17), Abolition of titles (18).",col:"#4169e1",r:25,
+    ch:[
+      {id:"fr1a",label:"Art. 14",tag:"Equality before Law",desc:"State shall not deny equality before law or equal protection of laws — applies to all persons including foreigners.",col:"#138808",r:17},
+      {id:"fr1b",label:"Art. 15",tag:"No Discrimination",desc:"State shall not discriminate on grounds of religion, race, caste, sex or place of birth. Special provisions for women and children allowed.",col:"#138808",r:17},
+      {id:"fr1c",label:"Art. 16",tag:"Public Employment",desc:"Equality of opportunity in matters of public employment. Reservations for backward classes allowed.",col:"#138808",r:17},
+      {id:"fr1d",label:"Art. 17",tag:"Untouchability",desc:"Untouchability is abolished and its practice in any form forbidden. Enforceable against both State and private individuals.",col:"#138808",r:17},
+      {id:"fr1e",label:"Art. 18",tag:"Abolition of Titles",desc:"State shall not confer titles (except military/academic). Citizens cannot accept titles from foreign states.",col:"#138808",r:17},
+    ]},
+    {id:"fr2",label:"Right to\nFreedom",tag:"Art. 19–22",desc:"Art. 19: Six freedoms (speech, assembly, association, movement, residence, profession). Art. 20: Protection against conviction. Art. 21: Right to Life. Art. 21A: Free Education (added 86th Amend.). Art. 22: Protection against arrest.",col:"#4169e1",r:25,
+    ch:[
+      {id:"fr2a",label:"Art. 19",tag:"Six Freedoms",desc:"(a) Speech & expression (b) Peaceful assembly (c) Form associations (d) Move freely (e) Reside anywhere in India (f) Practice any profession/trade.",col:"#138808",r:17},
+      {id:"fr2b",label:"Art. 20",tag:"Criminal Protection",desc:"Protection in respect of conviction: (1) No ex-post-facto law (2) No double jeopardy (3) No self-incrimination.",col:"#138808",r:17},
+      {id:"fr2c",label:"Art. 21",tag:"Right to Life ★",desc:"No person shall be deprived of his life or personal liberty except according to procedure established by law. Interpreted broadly to include right to livelihood, education, health, privacy (Puttaswamy 2017).",col:"#138808",r:17},
+      {id:"fr2d",label:"Art. 21A",tag:"Free Education",desc:"Right to free and compulsory education for children aged 6–14 years. Added by 86th Constitutional Amendment (2002). Led to RTE Act 2009.",col:"#138808",r:17},
+      {id:"fr2e",label:"Art. 22",tag:"Arrest & Detention",desc:"Protection against arbitrary arrest: right to be informed of grounds, consult lawyer, produced before magistrate within 24 hours. Preventive detention laws allowed.",col:"#138808",r:17},
+    ]},
+    {id:"fr3",label:"Against\nExploitation",tag:"Art. 23–24",desc:"Art. 23: Prohibition of traffic in human beings and forced/begar labour. Art. 24: Prohibition of child labour in factories, mines, hazardous employment below age 14.",col:"#4169e1",r:25},
+    {id:"fr4",label:"Freedom of\nReligion",tag:"Art. 25–28",desc:"Art. 25: Freedom of conscience and free profession, practice and propagation of religion. Art. 26: Freedom to manage religious affairs. Art. 27: No tax for promoting any religion. Art. 28: No religious instruction in state-funded institutions.",col:"#4169e1",r:25},
+    {id:"fr5",label:"Cultural &\nEducational",tag:"Art. 29–30",desc:"Art. 29: Protection of interests of minorities — right to conserve distinct language, script or culture. Art. 30: Right of minorities to establish and administer educational institutions.",col:"#4169e1",r:25},
+    {id:"fr6",label:"Constitutional\nRemedies",tag:"Art. 32 ★ Heart & Soul",desc:"Called 'heart and soul of the Constitution' by Dr. Ambedkar. Right to move Supreme Court for enforcement of Fundamental Rights. Five writs available.",col:"#4169e1",r:25,
+    ch:[
+      {id:"fr6a",label:"Habeas\nCorpus",tag:"'You have the body'",desc:"Issued to release an illegally detained person. Protects personal liberty against unlawful detention by State or private person.",col:"#138808",r:17},
+      {id:"fr6b",label:"Mandamus",tag:"'We command'",desc:"Issued to compel a public official, body or inferior court to perform a public/official duty they are legally bound to perform.",col:"#138808",r:17},
+      {id:"fr6c",label:"Prohibition",tag:"Preventive writ",desc:"Issued by superior court (SC/HC) to inferior court or tribunal to stop proceedings exceeding jurisdiction. Preventive in nature.",col:"#138808",r:17},
+      {id:"fr6d",label:"Certiorari",tag:"'To be certified'",desc:"Issued to quash the order of an inferior court, tribunal or quasi-judicial body passed without jurisdiction or in violation of natural justice.",col:"#138808",r:17},
+      {id:"fr6e",label:"Quo Warranto",tag:"'By what authority'",desc:"Issued to enquire into the legality of a person's claim to a public office. Available only for substantive public offices created by statute.",col:"#138808",r:17},
+    ]},
+  ]},
+  {id:"dpsp",label:"Directive\nPrinciples",tag:"Part IV · Art. 36–51",
+  desc:"Non-justiciable guidelines for the State. Drawn from Irish Constitution. Not enforceable in courts but fundamental in governance. Represent 'positive obligations' of the State. Aim: socio-economic democracy.",col:"#FF9933",r:37,
+  ch:[
+    {id:"dp1",label:"Socialistic",tag:"Economic Justice",desc:"Equal pay for equal work (Art. 39), Right to work (Art. 41), Living wage (Art. 43), Free legal aid (Art. 39A), Worker participation in management (Art. 43A), Maternity relief (Art. 42).",col:"#4169e1",r:23,
+    ch:[
+      {id:"dp1a",label:"Art. 39",tag:"Equal Pay",desc:"Equal pay for equal work for both men and women. Adequate means of livelihood for all citizens.",col:"#138808",r:16},
+      {id:"dp1b",label:"Art. 39A",tag:"Free Legal Aid",desc:"State shall secure equal justice and free legal aid to ensure justice is not denied by economic disability. (Added 42nd Amendment)",col:"#138808",r:16},
+      {id:"dp1c",label:"Art. 41",tag:"Right to Work",desc:"Right to work, to education and to public assistance in cases of unemployment, old age, sickness and disablement.",col:"#138808",r:16},
+      {id:"dp1d",label:"Art. 43",tag:"Living Wage",desc:"Secure living wage, decent standard of life and social/cultural opportunities for workers in agriculture, industry and elsewhere.",col:"#138808",r:16},
+    ]},
+    {id:"dp2",label:"Gandhian",tag:"Village-centric",desc:"Village Panchayats (Art. 40), Cottage industries (Art. 43), Free education up to 14 years (now Art. 21A), Prohibition (Art. 47), Cow protection and prohibition of cow slaughter (Art. 48).",col:"#4169e1",r:23},
+    {id:"dp3",label:"Liberal-\nIntellectual",tag:"Civic Rights",desc:"Uniform Civil Code (Art. 44), Separation of Judiciary from Executive (Art. 50), Protection of monuments (Art. 49), Promotion of international peace (Art. 51), Organisation of agriculture and animal husbandry on modern lines (Art. 48).",col:"#4169e1",r:23},
+    {id:"dp4",label:"FR vs DPSP",tag:"Conflict & Evolution",desc:"Early courts: FR prevail. After Kesavananda (1973): Parliament can amend FR for implementing DPSP (Art. 31C). Minerva Mills (1980): Balance must be maintained — cannot destroy FR to implement DPSP.",col:"#c0392b",r:23},
+  ]},
+  {id:"fd",label:"Fundamental\nDuties",tag:"Part IVA · Art. 51A",
+  desc:"11 duties of every citizen of India. Added by 42nd Amendment (1976) based on USSR Constitution. 11th duty added by 86th Amendment (2002). Non-justiciable. Swaran Singh Committee recommended their inclusion.",col:"#FF9933",r:37,
+  ch:[
+    {id:"fd1",label:"Abide by\nConstitution",tag:"Duty 1",desc:"To abide by the Constitution and respect its ideals and institutions, the National Flag and the National Anthem.",col:"#4169e1",r:20},
+    {id:"fd2",label:"Freedom\nStruggle Ideals",tag:"Duty 2",desc:"To cherish and follow the noble ideals which inspired our national struggle for freedom.",col:"#4169e1",r:20},
+    {id:"fd3",label:"Protect\nSovereignty",tag:"Duty 3",desc:"To uphold and protect the sovereignty, unity and integrity of India.",col:"#4169e1",r:20},
+    {id:"fd4",label:"Defend\nCountry",tag:"Duty 4",desc:"To defend the country and render national service when called upon to do so.",col:"#4169e1",r:20},
+    {id:"fd5",label:"Promote\nHarmony",tag:"Duty 5",desc:"To promote harmony and the spirit of common brotherhood amongst all the people of India transcending religious, linguistic, regional or sectional diversities.",col:"#4169e1",r:20},
+    {id:"fd6",label:"Women's\nDignity",tag:"Duty 6",desc:"To renounce practices derogatory to the dignity of women.",col:"#4169e1",r:20},
+    {id:"fd7",label:"Protect\nEnvironment",tag:"Duty 7",desc:"To protect and improve the natural environment including forests, lakes, rivers and wildlife, and to have compassion for living creatures.",col:"#4169e1",r:20},
+    {id:"fd8",label:"Scientific\nTemper",tag:"Duty 8",desc:"To develop the scientific temper, humanism and the spirit of inquiry and reform.",col:"#4169e1",r:20},
+    {id:"fd9",label:"Safeguard\nPublic Property",tag:"Duty 9",desc:"To safeguard public property and to abjure violence.",col:"#4169e1",r:20},
+    {id:"fd10",label:"Excellence &\nStriving",tag:"Duty 10",desc:"To strive towards excellence in all spheres of individual and collective activity so that the nation constantly rises to higher levels of endeavour and achievement.",col:"#4169e1",r:20},
+    {id:"fd11",label:"Education\nfor Children",tag:"Duty 11 · 86th Amend.",desc:"Parents or guardians to provide opportunities for education to their children between the age of six and fourteen years.",col:"#4169e1",r:20},
+  ]},
+  {id:"union",label:"Union\nGovernment",tag:"Part V · Art. 52–151",
+  desc:"Central Government: Executive (President, VP, PM + Cabinet), Legislature (Parliament: Lok Sabha + Rajya Sabha), Judiciary (Supreme Court). Art. 79: Parliament consists of President + two Houses.",col:"#FF9933",r:37,
+  ch:[
+    {id:"ug1",label:"President",tag:"Art. 52–62",desc:"Constitutional (not real) head of India. Elected by Electoral College (elected MPs + elected MLAs). 5-year term. Impeachable under Art. 61 for violation of the Constitution.",col:"#4169e1",r:25,
+    ch:[
+      {id:"ug1a",label:"Election",tag:"Art. 54–55",desc:"Elected by Electoral College: elected members of both Houses of Parliament + elected members of State Legislative Assemblies (proportional representation, single transferable vote).",col:"#138808",r:17},
+      {id:"ug1b",label:"Powers",tag:"Art. 72, 74, 123",desc:"Executive (appoints PM, Governors, Judges), Legislative (summons Parliament, gives assent, Ordinances under Art. 123), Financial (Money Bills only with recommendation), Pardon power (Art. 72).",col:"#138808",r:17},
+      {id:"ug1c",label:"Veto Powers",tag:"Absolute·Suspensive·Pocket",desc:"Absolute veto (withholds assent to private member bills), Suspensive veto (returns ordinary bills), Pocket veto (keeps bill pending indefinitely — no time limit for President).",col:"#138808",r:17},
+    ]},
+    {id:"ug2",label:"Parliament",tag:"Art. 79–122",desc:"Bicameral: Lok Sabha (543 elected + 2 nominated [now defunct]) + Rajya Sabha (238 elected + 12 nominated). President is integral part of Parliament (Art. 79).",col:"#4169e1",r:25,
+    ch:[
+      {id:"ug2a",label:"Lok Sabha",tag:"Art. 81 · Lower House",desc:"House of the People. 543 elected (FPTP system). Max. 5-year term (extendable during National Emergency). Speaker presides. Money Bills must originate here. Elected by people directly.",col:"#138808",r:17},
+      {id:"ug2b",label:"Rajya Sabha",tag:"Art. 80 · Upper House",desc:"Council of States. 238 elected by state assemblies + 12 nominated by President (art/science/literature/social service). Permanent body — never dissolved. VP is ex-officio Chairman.",col:"#138808",r:17},
+      {id:"ug2c",label:"Types of\nBills",tag:"Ordinary·Money·ConBill",desc:"Ordinary Bill (both Houses), Money Bill (Art. 110 — only Lok Sabha, Rajya Sabha cannot amend), Financial Bill (Types A & B), Constitutional Amendment Bill (Art. 368).",col:"#138808",r:17},
+      {id:"ug2d",label:"Joint Sitting",tag:"Art. 108",desc:"Summoned by President for deadlock on Ordinary Bill between two Houses. Speaker of Lok Sabha presides. Majority of total members of both Houses decides. Has been used only 3 times.",col:"#138808",r:17},
+    ]},
+    {id:"ug3",label:"PM &\nCabinet",tag:"Art. 74–75",desc:"Real executive power. PM is leader of majority in Lok Sabha. Council of Ministers (Cabinet + MoS + Deputy Ministers) collectively responsible to Lok Sabha. PM heads Cabinet — inner steering wheel of the State.",col:"#4169e1",r:25},
+    {id:"ug4",label:"Supreme\nCourt",tag:"Art. 124–147",desc:"Apex court. CJI + 33 judges. Established Jan 28, 1950. Original (Centre-State disputes), Appellate, Advisory (Art. 143) and Writ (Art. 32) jurisdiction.",col:"#4169e1",r:25,
+    ch:[
+      {id:"ug4a",label:"Appointment",tag:"Art. 124 · Collegium",desc:"Judges appointed by President on recommendation of Supreme Court Collegium (CJI + 4 senior-most judges). Retire at 65.",col:"#138808",r:17},
+      {id:"ug4b",label:"Original\nJurisdiction",tag:"Art. 131",desc:"Exclusive and original in disputes: (1) Centre vs State(s) (2) State vs State (3) Centre + State vs another State. On questions of law and fact.",col:"#138808",r:17},
+      {id:"ug4c",label:"Judicial\nReview",tag:"Art. 13",desc:"Power to declare any law void if it violates Fundamental Rights. Extended to all constitutional provisions post-Kesavananda (1973).",col:"#138808",r:17},
+      {id:"ug4d",label:"Advisory\nJurisdiction",tag:"Art. 143",desc:"President may refer any question of law or fact of public importance to SC for its opinion. SC opinion is not binding on President.",col:"#138808",r:17},
+    ]},
+    {id:"ug5",label:"Vice\nPresident",tag:"Art. 63–67",desc:"Ex-officio Chairman of Rajya Sabha. Elected by both Houses of Parliament (not state assemblies). 5-year term. Acts as President during vacancy. Qualifications same as President.",col:"#4169e1",r:25},
+  ]},
+  {id:"state",label:"State\nGovernment",tag:"Part VI · Art. 152–237",
+  desc:"Each state has Executive (Governor, CM, Council of Ministers), Legislature (Vidhan Sabha ± Vidhan Parishad) and Judiciary (High Court). Mirrors Union structure at state level.",col:"#FF9933",r:37,
+  ch:[
+    {id:"sg1",label:"Governor",tag:"Art. 153–162",desc:"Constitutional head of state. Appointed by President (Art. 155). 5-year term at President's pleasure. Agent of Centre in states. Can reserve bills for President's consideration. Discretionary powers are controversial.",col:"#4169e1",r:24},
+    {id:"sg2",label:"Chief Minister\n& Cabinet",tag:"Art. 163–167",desc:"Real executive at state level. Appointed by Governor (leader of majority in Vidhan Sabha). Council of Ministers collectively responsible to Vidhan Sabha. CM = PM of state.",col:"#4169e1",r:24},
+    {id:"sg3",label:"State\nLegislature",tag:"Art. 168–212",desc:"Unicameral (only Vidhan Sabha) or Bicameral (Vidhan Sabha + Vidhan Parishad). Only 6 states have Vidhan Parishad: UP, Bihar, Maharashtra, Karnataka, Telangana, Andhra Pradesh.",col:"#4169e1",r:24,
+    ch:[
+      {id:"sg3a",label:"Vidhan Sabha",tag:"Lower House",desc:"Directly elected by people. Max 500, min 60 members (Sikkim: 32 by special provision). Speaker presides. 5-year term. Money Bills originate here.",col:"#138808",r:17},
+      {id:"sg3b",label:"Vidhan\nParishad",tag:"Upper House · 6 States",desc:"1/3 elected by Vidhan Sabha, 1/3 by local bodies, 1/12 teachers, 1/12 graduates, 1/6 nominated by Governor. Permanent body — not dissolved. Chairman presides.",col:"#138808",r:17},
+    ]},
+    {id:"sg4",label:"High Courts",tag:"Art. 214–231",desc:"Highest court in each state. Original, appellate and supervisory jurisdiction over subordinate courts. Judges appointed by President on collegium recommendation. Retire at 62.",col:"#4169e1",r:24},
+  ]},
+  {id:"federal",label:"Federal\nStructure",tag:"Part XI · Art. 245–263",
+  desc:"India is a Union of States — federal with strong unitary features (K.C. Wheare: 'quasi-federal'). Power divided via Three Lists in Schedule 7. Residuary powers with Centre (unlike USA). States cannot secede.",col:"#FF9933",r:37,
+  ch:[
+    {id:"fe1",label:"Union List",tag:"List I · 100 Subjects",desc:"Only Parliament legislates: Defence, Foreign Affairs, Atomic Energy, Railways, Banking, Currency, Insurance, Posts & Telegraph, Citizenship, Extradition, etc.",col:"#4169e1",r:23},
+    {id:"fe2",label:"State List",tag:"List II · 61 Subjects",desc:"Only State Legislature legislates: Police, Public Health, Agriculture, Local Self Govt, Irrigation, Land, Prisons, Markets & Fairs, etc. Parliament can legislate under Art. 249 (national interest), 250 (emergency), 252, 253.",col:"#4169e1",r:23},
+    {id:"fe3",label:"Concurrent\nList",tag:"List III · 52 Subjects",desc:"Both Centre and States legislate: Criminal Law, Civil Procedure, Marriage & Divorce, Bankruptcy, Education, Labour, Forests, Electricity, Population Control, etc. In case of conflict: Central law prevails (Art. 254).",col:"#4169e1",r:23},
+    {id:"fe4",label:"Residuary\nPowers",tag:"Art. 248 · With Centre",desc:"Subjects not in any list vest with Parliament. This is opposite of USA (where residual powers are with states) — demonstrates unitary bias of Indian Constitution.",col:"#4169e1",r:23},
+    {id:"fe5",label:"Finance\nCommission",tag:"Art. 280",desc:"Constituted by President every 5 years. Recommends distribution of tax revenues between Centre and States. 15th FC (2021–26): 41% share to states. 16th FC constituted 2023.",col:"#4169e1",r:23},
+    {id:"fe6",label:"Inter-State\nRelations",tag:"Art. 256–263",desc:"Art. 256: States must comply with Union laws. Art. 257: Control over states in certain cases. Art. 262: Inter-state water disputes. Art. 263: Inter-State Council for coordination.",col:"#4169e1",r:23},
+  ]},
+  {id:"emergency",label:"Emergency\nProvisions",tag:"Part XVIII · Art. 352–360",
+  desc:"Three types of Emergency transform India's federal structure into a unitary one. President proclaims on advice of Cabinet. Approved by Parliament. Must be reviewed periodically.",col:"#FF9933",r:37,
+  ch:[
+    {id:"em1",label:"National\nEmergency",tag:"Art. 352 · Used 3 Times",desc:"Grounds: War, External Aggression, Armed Rebellion (changed from 'Internal Disturbance' by 44th Amend.). Proclaimed on Cabinet's written advice. Approved by both Houses by special majority within 1 month. Fundamental Rights (except Art. 20, 21) can be suspended.",col:"#4169e1",r:24,
+    ch:[
+      {id:"em1a",label:"Proclamation",tag:"Cabinet + Parliament",desc:"President proclaims ONLY on written advice of Cabinet (44th Amend. reform). Approved by special majority of both Houses within 1 month. Reviewed every 6 months.",col:"#138808",r:17},
+      {id:"em1b",label:"Effects",tag:"Federal → Unitary",desc:"Parliament can legislate on State List. Executive powers extended to states. Lok Sabha term extended by 1 year. State Legislatures don't dissolve but lose exclusive powers. FR can be suspended (except Art. 20, 21).",col:"#138808",r:17},
+      {id:"em1c",label:"History",tag:"3 Proclamations",desc:"1962 (China War, revoked 1968), 1971 (Pakistan War, revoked 1977), 1975–1977 (Internal Disturbance — most controversial; led to 44th Amendment reforms).",col:"#138808",r:17},
+    ]},
+    {id:"em2",label:"President's\nRule",tag:"Art. 356 · State Emergency",desc:"Proclaimed when state's constitutional machinery fails. Used most frequently. Governor sends report (or President acts suo motu). State Legislature dissolved/suspended. Requires parliamentary approval within 2 months. Bommai case (1994): SC review possible, must be approved by Parliament before dissolution of state assembly.",col:"#4169e1",r:24},
+    {id:"em3",label:"Financial\nEmergency",tag:"Art. 360 · Never Used",desc:"Proclaimed when financial stability or credit of India (or part thereof) is threatened. Centre can direct states on financial matters, reduce salaries of constitutional functionaries. Has never been proclaimed in India's history.",col:"#4169e1",r:24},
+  ]},
+  {id:"schedules",label:"12 Schedules",tag:"Supplementary Details",
+  desc:"Twelve Schedules supplement the Articles with lists, tables and additional provisions. The Constitution had 8 original schedules; 4 added later by amendments.",col:"#FF9933",r:37,
+  ch:[
+    {id:"sc1",label:"Schedule 1",tag:"States & UTs",desc:"Names and territories of 28 States and 8 Union Territories.",col:"#4169e1",r:21},
+    {id:"sc2",label:"Schedule 2",tag:"Emoluments",desc:"Salaries, allowances and rights of constitutional functionaries: President, VP, Speaker, Governors, SC Judges, HC Judges, CAG.",col:"#4169e1",r:21},
+    {id:"sc3",label:"Schedule 3",tag:"Oaths & Affirmations",desc:"Forms of oaths or affirmations for Union Ministers, Parliament members, SC/HC judges, etc.",col:"#4169e1",r:21},
+    {id:"sc4",label:"Schedule 4",tag:"Rajya Sabha Seats",desc:"Allocation of seats in Rajya Sabha to States and Union Territories based on population.",col:"#4169e1",r:21},
+    {id:"sc5",label:"Schedule 5",tag:"Scheduled Areas",desc:"Administration and control of Scheduled Areas and Scheduled Tribes — special protective provisions.",col:"#4169e1",r:21},
+    {id:"sc6",label:"Schedule 6",tag:"Tribal Areas",desc:"Administration of tribal areas in Assam, Meghalaya, Tripura, Mizoram via Autonomous District Councils (ADCs).",col:"#4169e1",r:21},
+    {id:"sc7",label:"Schedule 7\n★ MOST IMP",tag:"Three Lists",desc:"Defines division of legislative powers: Union List (100 subjects), State List (61 subjects), Concurrent List (52 subjects). Most tested in UPSC.",col:"#c0392b",r:23},
+    {id:"sc8",label:"Schedule 8\n★ Languages",tag:"22 Official Languages",desc:"22 officially recognised languages. Originally 14. Added over time: Sindhi (21st Amend.), Konkani, Manipuri, Nepali (71st Amend.), Bodo, Dogri, Maithili, Santhali (92nd Amend.).",col:"#c0392b",r:23},
+    {id:"sc9",label:"Schedule 9",tag:"Laws beyond JR",desc:"Acts and Regulations shielded from Judicial Review (added by 1st Amendment 1951). But SC ruled in Waman Rao (1981) that post-Kesavananda (1973) additions can be reviewed if they damage basic structure.",col:"#4169e1",r:21},
+    {id:"sc10",label:"Schedule 10",tag:"Anti-Defection",desc:"Added by 52nd Amendment (1985). Disqualification of MPs/MLAs for defection. Decided by Speaker/Chairman. Exceptions: merger of 2/3 members. Kihoto Hollohan case (1992): Speaker's decision is judicially reviewable.",col:"#4169e1",r:21},
+    {id:"sc11",label:"Schedule 11",tag:"Panchayati Raj · 73rd",desc:"Added by 73rd Amendment (1992). Lists 29 subjects (functional items) that may be transferred to Panchayats: Agriculture, Primary Education, Drinking Water, Social Forestry, etc.",col:"#4169e1",r:21},
+    {id:"sc12",label:"Schedule 12",tag:"Municipalities · 74th",desc:"Added by 74th Amendment (1992). Lists 18 subjects for Municipalities: Urban Planning, Regulation of Land Use, Roads, Public Health, Slum Improvement, etc.",col:"#4169e1",r:21},
+  ]},
+  {id:"amendments",label:"Amendment\nProcess",tag:"Art. 368",
+  desc:"Parliament can amend any provision of the Constitution. Three procedures. Basic Structure Doctrine (Kesavananda Bharati v. State of Kerala, 1973) limits Parliament's power — basic structure cannot be destroyed.",col:"#FF9933",r:37,
+  ch:[
+    {id:"am1",label:"Simple\nMajority",tag:"Method 1 · Ordinary",desc:"Ordinary legislative process (not under Art. 368). Used for: Admission/creation of new states (Art. 2-3), Abolition of Vidhan Parishad, 2nd Schedule emoluments, Quorum in Parliament, Salaries of Parliament members.",col:"#4169e1",r:23},
+    {id:"am2",label:"Special\nMajority",tag:"Method 2 · Art. 368",desc:"2/3rd majority of members present and voting PLUS absolute majority (50%+1 of total membership) IN EACH HOUSE SEPARATELY. Used for majority of constitutional provisions.",col:"#4169e1",r:23},
+    {id:"am3",label:"Special Majority\n+ State Ratification",tag:"Method 3",desc:"Special majority + ratification by simple majority of at least half of state legislatures. For: Election of President (Art. 54-55), Executive power of Centre & States, Chapter IV-V, Chapter V-VI of Part V & VI, Art. 368 itself, Schedule 7.",col:"#4169e1",r:23},
+    {id:"am4",label:"Basic Structure\nDoctrine",tag:"Kesavananda 1973 ★",desc:"13-judge bench (7:6) held Parliament cannot abrogate the 'basic structure' of the Constitution. Basic features include: Supremacy of Constitution, Republican & Democratic form, Secular character, Separation of powers, Federal character, Judicial Review, Fundamental Rights, Parliamentary system.",col:"#c0392b",r:23},
+    {id:"am5",label:"Key\nAmendments",tag:"UPSC Top Picks",desc:"1st (9th Schedule), 7th (States reorganisation), 24th (Parliament can amend FR), 42nd ('Mini-Constitution'), 44th (restored safeguards post-Emergency), 52nd (Anti-defection), 61st (Voting age 21→18), 73rd/74th (Local Bodies), 86th (RTE+Art.21A), 99th (NJAC, struck down), 101st (GST), 103rd (10% EWS reservation).",col:"#4169e1",r:23},
+  ]},
+  {id:"local",label:"Local\nGovernment",tag:"Part IX & IXA · Art. 243",
+  desc:"Third tier of government added by 73rd and 74th Constitutional Amendments (1992). Gives constitutional status to Panchayati Raj Institutions (PRI) and Urban Local Bodies (ULB). Balwant Rai Mehta Committee (1957) first recommended Panchayati Raj.",col:"#FF9933",r:37,
+  ch:[
+    {id:"lg1",label:"Panchayati\nRaj",tag:"Art. 243 · Part IX",desc:"Three-tier system: Gram Panchayat (village level), Panchayat Samiti/Intermediate (block level), Zila Parishad (district level). Mandatory reservation of 1/3 seats for women (many states now have 50%). State Election Commission conducts elections.",col:"#4169e1",r:24},
+    {id:"lg2",label:"Urban Local\nBodies",tag:"Art. 243P · Part IXA",desc:"Three types: Municipal Corporation (large cities, >1 million population), Municipal Council (smaller towns), Nagar Panchayat (transitional areas). 74th Amendment gave constitutional status and 18 functions (Schedule 12).",col:"#4169e1",r:24},
+    {id:"lg3",label:"State Finance\nCommission",tag:"Art. 243I",desc:"Constituted every 5 years by State Government to review and recommend distribution of taxes between state and local bodies.",col:"#4169e1",r:24},
+    {id:"lg4",label:"District\nPlanning Committee",tag:"Art. 243ZD",desc:"Consolidates plans of Panchayats and Municipalities in a district. Prepares draft development plan for the district.",col:"#4169e1",r:24},
+  ]},
+  {id:"cbodies",label:"Constitutional\nBodies",tag:"Created by Constitution",
+  desc:"Bodies established directly by the Constitution (not by Parliamentary statutes). Their independence, powers and protection are guaranteed constitutionally — cannot be easily abolished.",col:"#FF9933",r:37,
+  ch:[
+    {id:"cb1",label:"Election\nCommission",tag:"Art. 324",desc:"Superintendence, direction and control of elections to Parliament, State Legislatures, President and VP. Consists of CEC + ECs. CEC has tenure security equal to SC judge — removed only by special majority on address by Parliament.",col:"#4169e1",r:22},
+    {id:"cb2",label:"CAG",tag:"Art. 148",desc:"Comptroller and Auditor General — 'guardian of public purse.' Audits accounts of Union and State governments. Reports to President (Union) / Governor (State). Appointed by President; removed like SC judge. Independent of Executive.",col:"#4169e1",r:22},
+    {id:"cb3",label:"UPSC",tag:"Art. 315",desc:"Union Public Service Commission. Conducts Civil Services Examinations (IAS, IPS, IFS etc.). Advisory body for appointments, promotions, transfers. Chairman/Members removed only after SC inquiry and Presidential order.",col:"#4169e1",r:22},
+    {id:"cb4",label:"Finance\nCommission",tag:"Art. 280",desc:"Constituted by President every 5 years. Recommends: (1) Distribution of taxes between Centre and States (2) Grants-in-aid to states. 15th FC (2021–26): 41% devolution to states.",col:"#4169e1",r:22},
+    {id:"cb5",label:"Attorney\nGeneral",tag:"Art. 76",desc:"First law officer of India. Qualifications: same as SC judge. Represents GoI in SC. Right of audience in all courts. Not a full-time government servant; can take private cases.",col:"#4169e1",r:22},
+    {id:"cb6",label:"SC/ST/BC\nCommissions",tag:"Art. 338 338A 338B",desc:"National Commission for Scheduled Castes (Art. 338), National Commission for Scheduled Tribes (Art. 338A), National Commission for Backward Classes (Art. 338B — added 102nd Amend. 2018).",col:"#4169e1",r:22},
+  ]},
+]};
+
+// ── FLATTEN ──────────────────────────────────────────
+function flatten(n,arr=[]){ arr.push(n); (n.ch||[]).forEach(c=>flatten(c,arr)); return arr; }
+const ALL=flatten(T);
+
+// ── INIT STATE ───────────────────────────────────────
+ALL.forEach(n=>{
+  n._exp = n.id==='root'; // only root expanded initially
+  n._depth = 0; // will be computed
+});
+function setDepths(n,d=0){ n._depth=d; (n.ch||[]).forEach(c=>setDepths(c,d+1)); }
+setDepths(T);
+
+// ── LAYOUT ───────────────────────────────────────────
+const RAD=[0,230,420,600,750];
+function layout(node,sa,ea){
+  node._a=(sa+ea)/2;
+  node._r=RAD[Math.min(node._depth,RAD.length-1)];
+  node._x=node._r*Math.cos(node._a);
+  node._y=node._r*Math.sin(node._a);
+  if(node.ch&&node._exp){
+    const s=(ea-sa)/node.ch.length;
+    node.ch.forEach((c,i)=>layout(c,sa+i*s,sa+(i+1)*s));
+  }
+}
+function computeLayout(){
+  T._a=0;T._r=0;T._x=0;T._y=0;
+  const kids=T.ch||[];
+  const step=(2*Math.PI)/kids.length;
+  kids.forEach((c,i)=>layout(c,i*step-Math.PI/2,(i+1)*step-Math.PI/2));
+}
+
+// ── VISIBLE ──────────────────────────────────────────
+function visible(n,arr=[]){
+  arr.push(n);
+  if(n.ch&&n._exp) n.ch.forEach(c=>visible(c,arr));
+  return arr;
+}
+
+// ── RENDER ───────────────────────────────────────────
+const svg=document.getElementById('sr');
+const mg=document.getElementById('mg');
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs={}){const e=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));return e;}
+
+function lighten(hex,a){
+  let r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  r=Math.min(255,r+a);g=Math.min(255,g+a);b=Math.min(255,b+a);
+  return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+let gid=0;
+function render(){
+  computeLayout();
+  const vis=visible(T);
+  mg.innerHTML='';
+  const defs=el('defs');mg.appendChild(defs);
+
+  // Links
+  const lg=el('g');
+  vis.forEach(n=>{
+    if(!n._depth) return;
+    function findParent(root,child){if((root.ch||[]).includes(child))return root;for(const c of(root.ch||[])){const r=findParent(c,child);if(r)return r;}return null;}
+    const p=findParent(T,n);
+    if(!p||!vis.includes(p))return;
+    const path=el('path',{
+      d:`M${p._x} ${p._y} C${(p._x+n._x)/2} ${p._y} ${(p._x+n._x)/2} ${n._y} ${n._x} ${n._y}`,
+      class:'link',stroke:n.col||'#666',
+      'stroke-width':n._depth===1?2:n._depth===2?1.5:1
+    });
+    lg.appendChild(path);
+  });
+  mg.appendChild(lg);
+
+  // Nodes
+  const ng=el('g');
+  vis.forEach(n=>{
+    const g=el('g');
+    g.setAttribute('transform',`translate(${n._x},${n._y})`);
+    g.setAttribute('class','node-g');
+
+    // glow ring
+    if(n.ch&&n._exp&&n._depth<3){
+      const ring=el('circle',{r:(n.r||18)+7,fill:'none',stroke:n.col||'#888','stroke-width':1.5,'stroke-opacity':.3,'stroke-dasharray':'5 3'});
+      g.appendChild(ring);
+    }
+
+    // gradient
+    const gname='g'+gid++;
+    const grad=el('radialGradient',{id:gname,cx:'35%',cy:'35%',r:'65%'});
+    const s1=el('stop');s1.setAttribute('offset','0%');s1.setAttribute('stop-color',lighten(n.col||'#555',50));
+    const s2=el('stop');s2.setAttribute('offset','100%');s2.setAttribute('stop-color',n.col||'#555');
+    grad.appendChild(s1);grad.appendChild(s2);defs.appendChild(grad);
+
+    const r=n.r||18;
+    const circ=el('circle',{
+      r,fill:`url(#${gname})`,class:'nc',
+      stroke:lighten(n.col||'#555',70),'stroke-width':n._depth===0?3:1.5,'stroke-opacity':.75
+    });
+    g.appendChild(circ);
+
+    // expand indicator
+    if(n.ch&&n._depth<4){
+      const ind=el('text',{x:r-4,y:-r+5,'text-anchor':'middle','dominant-baseline':'central',
+        'font-size':'9',fill:'rgba(255,255,255,.85)','font-family':'DM Sans, sans-serif','font-weight':'700'});
+      ind.textContent=n._exp?'−':'+';
+      g.appendChild(ind);
+    }
+
+    // label lines
+    const lines=(n.label||'').split('\n');
+    const lineH=n._depth===0?13:10;
+    lines.forEach((line,li)=>{
+      const yOff=lines.length===1?0:(li-(lines.length-1)/2)*lineH;
+      const t=el('text',{y:yOff,'text-anchor':'middle','dominant-baseline':'central',
+        'font-family':'DM Sans, sans-serif',
+        'font-weight':n._depth===0?'700':n._depth===1?'600':'500',
+        'font-size':n._depth===0?'11.5':n._depth===1?'9.5':n._depth===2?'8.5':'7.5',
+        fill:n._depth===0?'#07071a':'#fff','fill-opacity':'.95'
+      });
+      t.textContent=line;
+      g.appendChild(t);
+    });
+
+    // tag under node (depth 0-2)
+    if(n._depth<=2&&n.tag){
+      const tagT=el('text',{y:r+13,'text-anchor':'middle','dominant-baseline':'central',
+        'font-family':'DM Mono, monospace','font-size':'6.5',fill:n.col||'#aaa','fill-opacity':'.7'});
+      tagT.textContent=n.tag;
+      g.appendChild(tagT);
+    }
+
+    // events
+    g.addEventListener('click',e=>{
+      e.stopPropagation();
+      if(n.ch) n._exp=!n._exp;
+      render();
+      openPanel(n);
+    });
+    g.addEventListener('mouseenter',e=>showTT(e,n));
+    g.addEventListener('mousemove',moveTT);
+    g.addEventListener('mouseleave',hideTT);
+    ng.appendChild(g);
+  });
+  mg.appendChild(ng);
+  applyT();
+}
+
+// ── TOOLTIP ──────────────────────────────────────────
+const tt=document.getElementById('tooltip');
+function showTT(e,n){
+  tt.innerHTML=`<div class="ttag">${n.tag||''}</div><h4>${n.label.replace('\n',' ')}</h4><p>${(n.desc||'').substring(0,200)}${(n.desc||'').length>200?'…':''}</p>`;
+  tt.style.opacity='1'; moveTT(e);
+}
+function moveTT(e){
+  let x=e.clientX+16,y=e.clientY-20;
+  if(x+310>window.innerWidth)x=e.clientX-320;
+  if(y+120>window.innerHeight)y=e.clientY-130;
+  tt.style.left=x+'px';tt.style.top=y+'px';
+}
+function hideTT(){tt.style.opacity='0';}
+
+// ── INFO PANEL ───────────────────────────────────────
+function openPanel(n){
+  document.getElementById('pt').textContent=n.label.replace('\n',' ');
+  document.getElementById('pg').textContent=n.tag||'';
+  document.getElementById('pd').textContent=n.desc||'';
+  const ul=document.getElementById('pc');ul.innerHTML='';
+  (n.ch||[]).forEach(c=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<strong style="color:${c.col||'#aaa'}">${c.label.replace('\n',' ')}</strong> — ${c.tag||''}`;
+    ul.appendChild(li);
+  });
+  document.getElementById('info-panel').classList.add('open');
+}
+function closePanel(){document.getElementById('info-panel').classList.remove('open');}
+
+// ── PAN / ZOOM ───────────────────────────────────────
+const wrap=document.getElementById('canvas-wrap');
+let scale=1,tx=0,ty=0,drag=false,lx=0,ly=0;
+const W=()=>wrap.clientWidth,H=()=>wrap.clientHeight;
+function applyT(){mg.setAttribute('transform',`translate(${W()/2+tx},${H()/2+ty}) scale(${scale})`);}
+wrap.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY;});
+window.addEventListener('mousemove',e=>{if(!drag)return;tx+=e.clientX-lx;ty+=e.clientY-ly;lx=e.clientX;ly=e.clientY;applyT();});
+window.addEventListener('mouseup',()=>drag=false);
+wrap.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const f=e.deltaY<0?1.1:.91;
+  scale=Math.max(.2,Math.min(4,scale*f));applyT();
+},{passive:false});
+
+// touch
+let ltd=null;
+wrap.addEventListener('touchstart',e=>{
+  if(e.touches.length===1){drag=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY;}
+  if(e.touches.length===2)ltd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+},{passive:true});
+wrap.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  if(e.touches.length===1&&drag){tx+=e.touches[0].clientX-lx;ty+=e.touches[0].clientY-ly;lx=e.touches[0].clientX;ly=e.touches[0].clientY;applyT();}
+  if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(ltd)scale=Math.max(.2,Math.min(4,scale*(d/ltd)));ltd=d;applyT();}
+},{passive:false});
+wrap.addEventListener('touchend',()=>{drag=false;ltd=null;});
+
+// ── CONTROLS ─────────────────────────────────────────
+function resetView(){scale=.88;tx=0;ty=0;applyT();}
+function expandAll(){ALL.forEach(n=>n._exp=true);render();}
+function collapseAll(){ALL.forEach(n=>{if(n._depth>0)n._exp=false;});render();}
+
+// ── INIT ─────────────────────────────────────────────
+render();
+setTimeout(()=>{scale=.88;tx=0;ty=0;applyT();},80);
+</script>
+</body>
+</html>
