@@ -1,0 +1,14 @@
+---
+import { siteConfig } from "../config";
+---
+<section id="recognition" class="p-8 sm:p-12 md:p-16 lg:p-24 bg-gray-50">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+    <div class="lg:col-span-4">
+      <h2 class="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-bold text-gray-900">Beyond the work</h2>
+      <div class="w-[75px] h-[5px] mt-2 rounded-full" style={`background-color:${siteConfig.accentColor}`}></div>
+    </div>
+    <div class="lg:col-span-8 space-y-8">
+      {siteConfig.recognition.map(group => <article class="bg-white rounded-xl border border-gray-200 p-6 sm:p-8"><h3 class="text-xl font-semibold text-blue-800 mb-5">{group.name}</h3><ul class="list-disc pl-5 space-y-3 text-gray-600 leading-relaxed">{group.items.map(item => <li>{item}</li>)}</ul></article>)}
+    </div>
+  </div>
+</section>

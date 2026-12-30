@@ -1,0 +1,9 @@
+---
+const links = [["About", "about"], ["Projects", "projects"], ["Experience", "experience"], ["Education", "education"], ["Contact", "contact"]];
+---
+<header class="fixed top-0 inset-x-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200/60">
+  <nav aria-label="Main navigation" class="mx-auto max-w-7xl px-5 sm:px-8 py-4 flex items-center justify-between gap-6">
+    <a href="#hero" class="hidden sm:block text-xl font-bold text-blue-800 shrink-0" aria-label="Abhishek Kumar, back to top">AK.</a>
+    <ul class="flex flex-wrap items-center justify-between w-full sm:w-auto gap-3 sm:gap-7 text-xs sm:text-sm py-1">{links.map(([label,id])=><li class="shrink-0"><a href={`#${id}`} class="text-gray-700 hover:text-blue-800">{label}</a></li>)}</ul>
+  </nav>
+</header>

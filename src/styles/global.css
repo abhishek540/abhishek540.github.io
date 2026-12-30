@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+body {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+body { margin: 0; }
+section { scroll-margin-top: 1rem; }
+a:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 5px; }
+::selection { background: #dbeafe; color: #172554; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

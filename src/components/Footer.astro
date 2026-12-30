@@ -1,0 +1,17 @@
+---
+import { siteConfig } from "../config";
+---
+<footer id="contact" class="bg-blue-950 text-white px-8 sm:px-12 md:px-16 lg:px-24 py-16 sm:py-24">
+  <div class="max-w-7xl mx-auto">
+    <p class="uppercase tracking-widest text-blue-200 text-sm mb-6">Contact</p>
+    <h2 class="text-3xl sm:text-5xl font-bold tracking-tight">Let's connect.</h2>
+    <p class="mt-6 text-blue-100 max-w-2xl leading-relaxed">For opportunities and collaboration in analytics engineering, data platforms, and AI automation.</p>
+    <div class="flex flex-col items-start gap-5 mt-9 text-base sm:text-xl">
+      <a href={`mailto:${siteConfig.social.email}`} class="underline underline-offset-8 decoration-blue-600 hover:text-blue-200 break-all">{siteConfig.social.email} ↗</a>
+      <a href="tel:+916201397289" class="hover:text-blue-200">{siteConfig.social.phone}</a>
+      <p class="text-sm text-blue-200">{siteConfig.location}</p>
+      <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer" class="text-sm hover:text-blue-200">GitHub - abhishek540 ↗</a>
+    </div>
+    <div class="mt-16 pt-6 border-t border-blue-800 flex flex-wrap gap-4 justify-between text-xs text-blue-200"><p>© {new Date().getFullYear()} {siteConfig.name}</p><a href="https://github.com/RyanFitzgerald/devportfolio" target="_blank" rel="noopener noreferrer" class="hover:text-white">Built with DevPortfolio</a><a href="#hero" class="hover:text-white">Back to top ↑</a></div>
+  </div>
+</footer>
